@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "id": "jp.sasayama.neko",
+  "name": "ねこ（仮）",
+  "version": "0.1.0",
+  "author": "ささやま",
+  "spriteSize": {
+    "width": 64,
+    "height": 64
+  },
+  "displayScale": 2.0,
+  "anchor": {
+    "x": 32,
+    "y": 0
+  },
+  "facing": "right",
+  "pixelArt": true,
+  "hitInset": {
+    "top": 18,
+    "left": 4,
+    "bottom": 0,
+    "right": 4
+  },
+  "animations": {
+    "idle": {
+      "path": "sprites/idle",
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "path": "sprites/walk",
+      "fps": 8,
+      "loop": true
+    },
+    "drag": {
+      "path": "sprites/drag",
+      "fps": 4,
+      "loop": true
+    },
+    "fall": {
+      "path": "sprites/fall",
+      "fps": 8,
+      "loop": true
+    },
+    "land": {
+      "path": "sprites/land",
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "poses": [
+    {
+      "name": "wave",
+      "path": "sprites/pose/wave",
+      "fps": 8,
+      "loop": false,
+      "weight": 3
+    },
+    {
+      "name": "sit",
+      "path": "sprites/pose/sit",
+      "fps": 2,
+      "loop": true,
+      "duration": [
+        3,
+        8
+      ],
+      "weight": 1
+    }
+  ],
+  "behavior": {
+    "walkSpeed": 50
+  }
+}

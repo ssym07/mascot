@@ -47,15 +47,23 @@ macOSのデスクトップ上を歩き回ったり、ポーズを取ったりす
 
 ## セットアップ
 
+Swift Package として構成しています（`.xcodeproj` はありません）。
+
 ```bash
 git clone <repo-url>
 cd DeskPal
-open DeskPal.xcodeproj
+open Package.swift        # Xcode で開く
 ```
 
-1. Xcodeでスキーム `DeskPal` を選び、`⌘R` で実行します
+1. Xcodeでスキーム `DeskPal` を選び、`⌘R` で実行します（ターミナルなら `swift run DeskPal`）
 2. メニューバーに 🐾 が出て、画面の下端にキャラが降ってくれば成功です
 3. 🐾 → 「キャラクター」から、キャラを切り替えられます
+
+| コマンド | 内容 |
+|----------|------|
+| `swift test` | `DeskPalCore` のテストを実行する |
+| `./scripts/build_app.sh` | `build/DeskPal.app` を組み立てる（Ad-hoc 署名） |
+| `python3 scripts/generate_placeholder_sprites.py` | 同梱の仮キャラ（ねこ・いぬ）を作り直す |
 
 ---
 
@@ -94,35 +102,42 @@ mychara.deskpal/
 
 ## ディレクトリ構成
 
+`BehaviorEngine` や `Physics` などAppKitに依存しないロジックは、テストしやすいように `DeskPalCore` ターゲットに分けています。
+
 ```
-DeskPal/
+Package.swift
+DeskPal/                          # アプリ本体（AppKit / SwiftUI）
 ├── App/
 │   ├── DeskPalApp.swift          # @main、MenuBarExtra
-│   ├── AppModel.swift            # 選択状態・永続化
+│   ├── AppModel.swift            # 選択状態・永続化・右クリックメニュー
 │   └── CharacterMenu.swift
-├── Characters/
-│   ├── CharacterManifest.swift   # character.json の Codable 型
-│   ├── CharacterRepository.swift # スキャン・検証・ロード
-│   └── SpriteAtlas.swift
 ├── Pet/
-│   ├── PetManager.swift
-│   ├── PetController.swift       # 1体分の tick 処理
-│   ├── PetState.swift
-│   ├── BehaviorEngine.swift      # 状態遷移（AppKitに依存しない）
-│   ├── Physics.swift             # 重力・衝突（AppKitに依存しない）
-│   └── SpriteAnimator.swift
+│   ├── PetManager.swift          # 更新ループ・画面変化とスリープの通知
+│   └── PetController.swift       # 1体分の tick 処理
 ├── Window/
 │   ├── PetWindow.swift
 │   └── PetView.swift
 ├── Resources/
 │   └── Characters/
-│       ├── neko.deskpal/
+│       ├── neko.deskpal/         # 仮キャラ（scripts/ で生成）
 │       └── inu.deskpal/
-└── Tests/
-    ├── Fixtures/                 # 正常なパッケージと不正なパッケージ
-    ├── ManifestTests.swift
-    ├── BehaviorEngineTests.swift
-    └── PhysicsTests.swift
+└── Info.plist                    # .app にするとき用（LSUIElement など）
+DeskPalCore/                      # AppKitに依存しないロジック
+├── Characters/
+│   ├── CharacterManifest.swift   # character.json の Codable 型
+│   ├── CharacterRepository.swift # スキャン・検証・ロード
+│   ├── Geometry.swift            # 足元基準の座標計算
+│   └── SpriteAtlas.swift
+└── Pet/
+    ├── PetState.swift
+    ├── BehaviorEngine.swift      # 状態遷移
+    ├── Physics.swift             # 重力・衝突・投げる速度
+    ├── RandomSource.swift        # シード固定できる乱数
+    └── SpriteAnimator.swift
+Tests/DeskPalCoreTests/           # テスト用パッケージは一時ディレクトリに組み立てる
+scripts/
+├── build_app.sh
+└── generate_placeholder_sprites.py
 ```
 
 ---

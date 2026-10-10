@@ -144,6 +144,7 @@ v0.2以降で、拡張子を `.deskpal` にしたパッケージ（Finder上で�
 | `anchor` | ○ | 足元の点（画像左下を原点としたピクセル座標）。この点を床に合わせる |
 | `facing` | — | 素材が向いている方向（`right` / `left`、既定は `right`） |
 | `hitInset` | — | 当たり判定の矩形を画像の矩形から内側に縮める量 |
+| `pixelArt` | — | `true` なら拡大時に補間しない（ドット絵向け、既定は `false`） |
 | `animations` | ○ | `idle` `walk` `drag` `fall` は必須、`land` は任意 |
 | `poses` | — | ポーズの一覧。空なら待機と歩行だけになる |
 | `poses[].weight` | — | ポーズを抽選するときの重み（既定は1） |
