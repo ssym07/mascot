@@ -54,8 +54,9 @@ final class PetManager: NSObject {
 
     // MARK: - 更新ループ
 
+    /// 一時停止中もタイマーは止めない（カーソルが近づいたときの半透明だけは動かす）
     private func updateTimer() {
-        let shouldRun = !isPaused && !isSleeping && !controllers.isEmpty
+        let shouldRun = !isSleeping && !controllers.isEmpty
         if shouldRun, timer == nil {
             lastTick = nil
             let timer = Timer(timeInterval: 1 / Self.framesPerSecond, target: self,
@@ -75,7 +76,11 @@ final class PetManager: NSObject {
         let dt = lastTick.map { now - $0 } ?? 0
         lastTick = now
         for controller in controllers {
-            controller.tick(dt: dt)
+            if isPaused {
+                controller.updateHoverFade(dt: dt)
+            } else {
+                controller.tick(dt: dt)
+            }
         }
     }
 

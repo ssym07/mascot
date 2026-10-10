@@ -18,6 +18,7 @@ final class PetController {
     private var animator = SpriteAnimator(key: "")
     private var animationFinished = false
     private var velocityTracker = VelocityTracker()
+    private var hoverFade = HoverFade()
 
     private var foot: CGPoint = .zero
     private var facing: Facing = .right
@@ -82,6 +83,19 @@ final class PetController {
         if case .walk(let direction, _, _) = state { facing = direction }
 
         render(dt: dt)
+        updateHoverFade(dt: dt)
+    }
+
+    /// カーソルが近づいたら半透明にする。一時停止中も PetManager から呼ばれる
+    func updateHoverFade(dt: TimeInterval) {
+        let hitRect = view.hitRect.offsetBy(dx: window.frame.minX, dy: window.frame.minY)
+        var isDragging = false
+        if case .dragged = state { isDragging = true }
+        let alpha = hoverFade.update(cursor: NSEvent.mouseLocation, hitRect: hitRect,
+                                     isDragging: isDragging, dt: Physics.clampDeltaTime(dt))
+        if window.alphaValue != alpha {
+            window.alphaValue = alpha
+        }
     }
 
     // MARK: - キャラの差し替え（DESIGN.md 4.3）
