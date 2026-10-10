@@ -9,6 +9,10 @@ public struct BehaviorParams: Equatable, Sendable {
     public var poseProbability: Double = 0.3
     /// ループするポーズに duration がないときに使う秒数
     public var defaultPoseDuration: ClosedRange<Double> = 3...6
+    /// 走る（run アニメーションがあるキャラだけ）。歩き出すときに runProbability の確率で走りになる
+    public var runSpeed: Double = 160
+    public var runDistance: ClosedRange<Double> = 200...500
+    public var runProbability: Double = 0.25
 
     public init() {}
 
@@ -21,6 +25,9 @@ public struct BehaviorParams: Equatable, Sendable {
         if let v = overrides.idleDuration { p.idleDuration = v }
         if let v = overrides.walkDistance { p.walkDistance = v }
         if let v = overrides.poseProbability { p.poseProbability = v }
+        if let v = overrides.runSpeed { p.runSpeed = v }
+        if let v = overrides.runDistance { p.runDistance = v }
+        if let v = overrides.runProbability { p.runProbability = v }
         return p
     }
 }
@@ -30,10 +37,17 @@ public struct BehaviorParams: Equatable, Sendable {
 public struct BehaviorEngine {
     public var params: BehaviorParams
     public var poses: [PoseSpec]
+    /// run アニメーションがあるか。なければ走らない
+    public var canRun: Bool
 
-    public init(params: BehaviorParams, poses: [PoseSpec]) {
+    public init(params: BehaviorParams, poses: [PoseSpec], canRun: Bool = false) {
         self.params = params
         self.poses = poses
+        self.canRun = canRun
+    }
+
+    public func speed(for gait: Gait) -> Double {
+        gait == .run ? params.runSpeed : params.walkSpeed
     }
 
     public func step<R: RandomSource>(_ state: PetState, dt: TimeInterval,
@@ -43,9 +57,9 @@ public struct BehaviorEngine {
             let left = remaining - dt
             return left > 0 ? .idle(remaining: left) : nextAfterIdle(rng: &rng)
 
-        case .walk(let direction, let remainingDistance):
-            let left = remainingDistance - CGFloat(params.walkSpeed * dt)
-            return left > 0 ? .walk(direction: direction, remainingDistance: left) : makeIdle(rng: &rng)
+        case .walk(let direction, let remainingDistance, let gait):
+            let left = remainingDistance - CGFloat(speed(for: gait) * dt)
+            return left > 0 ? .walk(direction: direction, remainingDistance: left, gait: gait) : makeIdle(rng: &rng)
 
         case .pose(let name, let remaining):
             if let remaining {
@@ -66,13 +80,17 @@ public struct BehaviorEngine {
         .idle(remaining: rng.next(in: params.idleDuration))
     }
 
-    /// 確率 poseProbability でポーズ（重み付き抽選）、それ以外は歩行（方向はランダム）
+    /// 確率 poseProbability でポーズ（重み付き抽選）、それ以外は歩行（方向はランダム）。
+    /// 歩行は、走れるキャラなら確率 runProbability で走りになる
     func nextAfterIdle<R: RandomSource>(rng: inout R) -> PetState {
         if rng.chance(params.poseProbability), let pose = pickPose(rng: &rng) {
             let remaining = pose.loop ? rng.next(in: pose.duration ?? params.defaultPoseDuration) : nil
             return .pose(name: pose.name, remaining: remaining)
         }
         let direction: Direction = rng.chance(0.5) ? .left : .right
+        if canRun, rng.chance(params.runProbability) {
+            return .walk(direction: direction, remainingDistance: CGFloat(rng.next(in: params.runDistance)), gait: .run)
+        }
         return .walk(direction: direction, remainingDistance: CGFloat(rng.next(in: params.walkDistance)))
     }
 

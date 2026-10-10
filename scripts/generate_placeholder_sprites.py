@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""同梱する仮キャラ（ねこ・いぬ）のドット絵スプライトと character.json を生成する。
+"""同梱する仮キャラ（いぬ）のドット絵スプライトと character.json を生成する。
+
+ねこは scripts/generate_neko_sprites.swift（ベクター）に移行した。描画コードの "neko" 分岐は参考として残している。
 
 本番のキャラ素材ができるまでの動作確認用。標準ライブラリだけで動く。
 
     python3 scripts/generate_placeholder_sprites.py
 
-出力先: DeskPal/Resources/Characters/{neko,inu}.deskpal/
+出力先: DeskPal/Resources/Characters/inu.deskpal/
 """
 
 import json
@@ -226,16 +228,6 @@ def common_frames(kind):
 
 
 CHARACTERS = {
-    "neko": {
-        "name": "ねこ（仮）",
-        "walkSpeed": 50,
-        "poses": {
-            "wave": ({"fps": 8, "loop": False, "weight": 3},
-                     [draw("neko", paw=h) for h in (2, 5, 3, 5, 3, 0)]),
-            "sit": ({"fps": 2, "loop": True, "duration": [3, 8], "weight": 1},
-                    [draw("neko", sit=True, blink=(i == 3), tail=i % 2) for i in range(4)]),
-        },
-    },
     "inu": {
         "name": "いぬ（仮）",
         "walkSpeed": 70,

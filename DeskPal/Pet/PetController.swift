@@ -56,12 +56,12 @@ final class PetController {
         let dt = Physics.clampDeltaTime(rawDT)
 
         switch state {
-        case .walk(let direction, let remaining):
-            let result = physics.walk(footX: foot.x, direction: direction, speed: engine.params.walkSpeed,
+        case .walk(let direction, let remaining, let gait):
+            let result = physics.walk(footX: foot.x, direction: direction, speed: engine.speed(for: gait),
                                       dt: dt, bounds: bounds, halfWidth: geometry.halfWidth)
             foot.x = result.x
             if result.direction != direction {
-                state = .walk(direction: result.direction, remainingDistance: remaining)
+                state = .walk(direction: result.direction, remainingDistance: remaining, gait: gait)
             }
         case .fall(let velocity):
             let result = physics.fall(foot: foot, velocity: velocity, dt: dt,
@@ -79,7 +79,7 @@ final class PetController {
         // animationFinished は直前に描画したアニメーションのもの。状態が変わっていたら使わない
         let finished = animationFinished && animator.key == state.animationKey
         state = engine.step(state, dt: dt, animationFinished: finished, rng: &rng)
-        if case .walk(let direction, _) = state { facing = direction }
+        if case .walk(let direction, _, _) = state { facing = direction }
 
         render(dt: dt)
     }
@@ -167,7 +167,8 @@ final class PetController {
 
     private static func makeEngine(for character: LoadedCharacter) -> BehaviorEngine {
         BehaviorEngine(params: BehaviorParams.default.applying(character.manifest.behavior),
-                       poses: character.manifest.poses ?? [])
+                       poses: character.manifest.poses ?? [],
+                       canRun: !character.atlas.frames(for: AnimationKey.run).isEmpty)
     }
 }
 

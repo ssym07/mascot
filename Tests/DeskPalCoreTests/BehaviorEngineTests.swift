@@ -20,8 +20,42 @@ final class BehaviorEngineTests: XCTestCase {
     func testIdleEndsInWalkWithoutPoses() {
         var rng = SeededRandomSource(seed: 1)
         let next = engine(poseProbability: 1, poses: []).step(.idle(remaining: 0.1), dt: 0.2, animationFinished: false, rng: &rng)
-        guard case .walk(_, let distance) = next else { return XCTFail("\(next)") }
+        guard case .walk(_, let distance, .walk) = next else { return XCTFail("\(next)") }
         XCTAssertTrue(BehaviorParams.default.walkDistance.contains(Double(distance)))
+    }
+
+    func testNeverRunsWithoutRunAnimation() {
+        var rng = SeededRandomSource(seed: 3)
+        var params = BehaviorParams.default
+        params.poseProbability = 0
+        params.runProbability = 1
+        let e = BehaviorEngine(params: params, poses: [], canRun: false)
+        for _ in 0..<50 {
+            guard case .walk(_, _, .walk) = e.step(.idle(remaining: 0), dt: 0.1, animationFinished: false, rng: &rng) else {
+                return XCTFail()
+            }
+        }
+    }
+
+    func testRunsWhenAllowed() {
+        var rng = SeededRandomSource(seed: 3)
+        var params = BehaviorParams.default
+        params.poseProbability = 0
+        params.runProbability = 1
+        let e = BehaviorEngine(params: params, poses: [], canRun: true)
+        let next = e.step(.idle(remaining: 0), dt: 0.1, animationFinished: false, rng: &rng)
+        guard case .walk(_, let distance, .run) = next else { return XCTFail("\(next)") }
+        XCTAssertTrue(params.runDistance.contains(Double(distance)))
+        XCTAssertEqual(next.animationKey, "run")
+    }
+
+    func testRunUsesRunSpeed() {
+        var rng = SeededRandomSource(seed: 1)
+        var params = BehaviorParams.default
+        params.runSpeed = 150
+        let e = BehaviorEngine(params: params, poses: [], canRun: true)
+        let next = e.step(.walk(direction: .right, remainingDistance: 400, gait: .run), dt: 1, animationFinished: false, rng: &rng)
+        XCTAssertEqual(next, .walk(direction: .right, remainingDistance: 250, gait: .run))
     }
 
     func testIdleEndsInPoseWhenProbabilityIsOne() {

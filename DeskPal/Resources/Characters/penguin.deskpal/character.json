@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "id": "jp.sasayama.penguin",
+  "name": "ゆうびんペンギン（仮）",
+  "version": "0.1.0",
+  "author": "ささやま",
+  "spriteSize": { "width": 256, "height": 256 },
+  "displayScale": 1.0,
+  "anchor": { "x": 128, "y": 4 },
+  "facing": "right",
+  "hitInset": { "top": 48, "left": 51, "bottom": 0, "right": 48 },
+  "animations": {
+    "idle": { "path": "sprites/idle", "fps": 6, "loop": true },
+    "walk": { "path": "sprites/walk", "fps": 6, "loop": true },
+    "drag": { "path": "sprites/drag", "fps": 6, "loop": true },
+    "fall": { "path": "sprites/fall", "fps": 10, "loop": true },
+    "land": { "path": "sprites/land", "fps": 12, "loop": false }
+  },
+  "poses": [
+    { "name": "salute", "path": "sprites/pose/salute", "fps": 8, "loop": false, "weight": 2 },
+    { "name": "drop", "path": "sprites/pose/drop", "fps": 8, "loop": false, "weight": 2 }
+  ],
+  "behavior": { "walkSpeed": 30, "idleDuration": [2, 5], "poseProbability": 0.35 }
+}

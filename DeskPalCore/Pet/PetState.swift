@@ -1,10 +1,16 @@
 import CoreGraphics
 import Foundation
 
+/// 歩き方。run は character.json に run アニメーションがあるキャラだけが使う
+public enum Gait: Equatable, Sendable {
+    case walk
+    case run
+}
+
 /// 1体分の状態（DESIGN.md 6.1）
 public enum PetState: Equatable, Sendable {
     case idle(remaining: TimeInterval)
-    case walk(direction: Direction, remainingDistance: CGFloat)
+    case walk(direction: Direction, remainingDistance: CGFloat, gait: Gait = .walk)
     case pose(name: String, remaining: TimeInterval?)   // nilなら1回再生して終わる
     case dragged(grabOffset: CGVector)
     case fall(velocity: CGVector)
@@ -14,7 +20,8 @@ public enum PetState: Equatable, Sendable {
     public var animationKey: String {
         switch self {
         case .idle: return AnimationKey.idle
-        case .walk: return AnimationKey.walk
+        case .walk(_, _, .walk): return AnimationKey.walk
+        case .walk(_, _, .run): return AnimationKey.run
         case .pose(let name, _): return AnimationKey.pose(name)
         case .dragged: return AnimationKey.drag
         case .fall: return AnimationKey.fall

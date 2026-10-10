@@ -1,74 +1,27 @@
 {
   "formatVersion": 1,
   "id": "jp.sasayama.neko",
-  "name": "ねこ（仮）",
-  "version": "0.1.0",
+  "name": "くろねこ（仮）",
+  "version": "0.3.0",
   "author": "ささやま",
-  "spriteSize": {
-    "width": 64,
-    "height": 64
-  },
-  "displayScale": 2.0,
-  "anchor": {
-    "x": 32,
-    "y": 0
-  },
+  "spriteSize": { "width": 256, "height": 256 },
+  "displayScale": 1.0,
+  "anchor": { "x": 128, "y": 4 },
   "facing": "right",
-  "pixelArt": true,
-  "hitInset": {
-    "top": 18,
-    "left": 4,
-    "bottom": 0,
-    "right": 4
-  },
+  "hitInset": { "top": 54, "left": 20, "bottom": 0, "right": 14 },
   "animations": {
-    "idle": {
-      "path": "sprites/idle",
-      "fps": 4,
-      "loop": true
-    },
-    "walk": {
-      "path": "sprites/walk",
-      "fps": 8,
-      "loop": true
-    },
-    "drag": {
-      "path": "sprites/drag",
-      "fps": 4,
-      "loop": true
-    },
-    "fall": {
-      "path": "sprites/fall",
-      "fps": 8,
-      "loop": true
-    },
-    "land": {
-      "path": "sprites/land",
-      "fps": 12,
-      "loop": false
-    }
+    "idle": { "path": "sprites/idle", "fps": 6, "loop": true },
+    "walk": { "path": "sprites/walk", "fps": 8, "loop": true },
+    "run": { "path": "sprites/run", "fps": 12, "loop": true },
+    "drag": { "path": "sprites/drag", "fps": 6, "loop": true },
+    "fall": { "path": "sprites/fall", "fps": 10, "loop": true },
+    "land": { "path": "sprites/land", "fps": 12, "loop": false }
   },
   "poses": [
-    {
-      "name": "wave",
-      "path": "sprites/pose/wave",
-      "fps": 8,
-      "loop": false,
-      "weight": 3
-    },
-    {
-      "name": "sit",
-      "path": "sprites/pose/sit",
-      "fps": 2,
-      "loop": true,
-      "duration": [
-        3,
-        8
-      ],
-      "weight": 1
-    }
+    { "name": "sit", "path": "sprites/pose/sit", "fps": 6, "loop": false, "weight": 3 },
+    { "name": "blep", "path": "sprites/pose/blep", "fps": 6, "loop": false, "weight": 1 },
+    { "name": "grumpy", "path": "sprites/pose/grumpy", "fps": 6, "loop": false, "weight": 1 }
   ],
-  "behavior": {
-    "walkSpeed": 50
-  }
+  "behavior": { "walkSpeed": 40, "idleDuration": [2, 5], "poseProbability": 0.4,
+                "runSpeed": 170, "runDistance": [250, 600], "runProbability": 0.3 }
 }

@@ -145,11 +145,11 @@ v0.2以降で、拡張子を `.deskpal` にしたパッケージ（Finder上で�
 | `facing` | — | 素材が向いている方向（`right` / `left`、既定は `right`） |
 | `hitInset` | — | 当たり判定の矩形を画像の矩形から内側に縮める量 |
 | `pixelArt` | — | `true` なら拡大時に補間しない（ドット絵向け、既定は `false`） |
-| `animations` | ○ | `idle` `walk` `drag` `fall` は必須、`land` は任意 |
+| `animations` | ○ | `idle` `walk` `drag` `fall` は必須、`land` `run` は任意（`run` があるキャラだけ走る） |
 | `poses` | — | ポーズの一覧。空なら待機と歩行だけになる |
 | `poses[].weight` | — | ポーズを抽選するときの重み（既定は1） |
 | `poses[].duration` | — | `loop: true` のポーズを続ける秒数の範囲。`loop: false` なら1回再生して終わる |
-| `behavior` | — | アプリ側の既定値をキャラごとに上書きする。単位は **pt/s と秒**（tickに依存しない） |
+| `behavior` | — | アプリ側の既定値をキャラごとに上書きする。単位は **pt/s と秒**（tickに依存しない）。キーは `walkSpeed` `idleDuration` `walkDistance` `poseProbability` `runSpeed` `runDistance` `runProbability` |
 
 ### 3.4 Swiftの型
 
@@ -321,7 +321,7 @@ let originY = foot.y - anchor.y * scale
 ```swift
 enum PetState: Equatable {
     case idle(remaining: TimeInterval)
-    case walk(direction: Direction, remainingDistance: CGFloat)
+    case walk(direction: Direction, remainingDistance: CGFloat, gait: Gait = .walk)   // gait: .walk / .run
     case pose(name: String, remaining: TimeInterval?)   // nilなら1回再生して終わる
     case dragged(grabOffset: CGVector)
     case fall(velocity: CGVector)
@@ -333,7 +333,7 @@ enum PetState: Equatable {
 
 | 現在の状態 | イベント・条件 | 次の状態 |
 |------------|----------------|----------|
-| `idle` | 残り時間が0になった | 確率 `poseProbability` で `pose`（重み付き抽選）、それ以外は `walk`（方向はランダム） |
+| `idle` | 残り時間が0になった | 確率 `poseProbability` で `pose`（重み付き抽選）、それ以外は `walk`（方向はランダム）。`run` アニメーションがあるキャラは、さらに確率 `runProbability` で走り（`gait: .run`、速さ `runSpeed`、距離 `runDistance`） |
 | `walk` | 残りの距離が0になった | `idle` |
 | `walk` | 壁に当たった | 向きを反転して `walk` を続ける |
 | `pose` | 時間切れ、またはループしないアニメーションの再生が終わった | `idle` |

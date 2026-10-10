@@ -69,6 +69,9 @@ public struct BehaviorOverrides: Codable, Equatable, Sendable {
     public var idleDuration: ClosedRange<Double>?
     public var walkDistance: ClosedRange<Double>?
     public var poseProbability: Double?
+    public var runSpeed: Double?
+    public var runDistance: ClosedRange<Double>?
+    public var runProbability: Double?
 }
 
 public enum AnimationKey {
@@ -77,5 +80,6 @@ public enum AnimationKey {
     public static let drag = "drag"
     public static let fall = "fall"
     public static let land = "land"
+    public static let run = "run"
     public static func pose(_ name: String) -> String { "pose.\(name)" }
 }
