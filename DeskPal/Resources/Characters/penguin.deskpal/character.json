@@ -11,7 +11,8 @@
   "hitInset": { "top": 48, "left": 51, "bottom": 0, "right": 48 },
   "animations": {
     "idle": { "path": "sprites/idle", "fps": 6, "loop": true },
-    "walk": { "path": "sprites/walk", "fps": 6, "loop": true },
+    "walk": { "path": "sprites/walk", "fps": 8, "loop": true },
+    "run": { "path": "sprites/slide", "fps": 10, "loop": true },
     "drag": { "path": "sprites/drag", "fps": 6, "loop": true },
     "fall": { "path": "sprites/fall", "fps": 10, "loop": true },
     "land": { "path": "sprites/land", "fps": 12, "loop": false }
@@ -20,5 +21,6 @@
     { "name": "salute", "path": "sprites/pose/salute", "fps": 8, "loop": false, "weight": 2 },
     { "name": "drop", "path": "sprites/pose/drop", "fps": 8, "loop": false, "weight": 2 }
   ],
-  "behavior": { "walkSpeed": 30, "idleDuration": [2, 5], "poseProbability": 0.35 }
+  "behavior": { "walkSpeed": 32, "idleDuration": [2, 5], "poseProbability": 0.35,
+                "runSpeed": 140, "runDistance": [250, 600], "runProbability": 0.35 }
 }
