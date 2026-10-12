@@ -7,11 +7,13 @@ public struct PhysicsParams: Equatable, Sendable {
     public var throwVelocityScale: CGFloat = 1.0   // 放した瞬間の速度にかける倍率
     public var bounceDamping: CGFloat = 0.0        // 床で跳ね返るときの係数（MVPでは跳ねない）
     public var airFriction: CGFloat = 0.98         // 1秒あたりに水平方向の速度に残す割合
+    public var stepJumpClearance: CGFloat = 24     // 段差を跳んで上るとき、上の床よりどれだけ高く跳ぶか
+    public var stepJumpSpeed: CGFloat = 160        // 段差を跳んで上るときの横の速さ（pt/s）
 
     public init() {}
 }
 
-/// 足場。MVPでは画面の下端の1つだけを渡す（v0.3でウィンドウの上を歩くときに増やす）
+/// 足場。各ディスプレイの下端（v0.3でウィンドウの上を歩くときに増やす）
 public struct Platform: Equatable, Sendable {
     public var minX: CGFloat
     public var maxX: CGFloat
@@ -35,6 +37,11 @@ public struct WorldBounds: Equatable, Sendable {
     }
 
     public var lowestFloorY: CGFloat { platforms.map(\.y).min() ?? 0 }
+
+    /// x の真下にある足場のうち一番高いものの y。足場がなければ nil
+    public func floorY(atX x: CGFloat) -> CGFloat? {
+        platforms.filter { x >= $0.minX && x <= $0.maxX }.map(\.y).max()
+    }
 
     /// 足元の x の範囲（キャラの幅の半分だけ内側）
     public func footXRange(halfWidth: CGFloat) -> ClosedRange<CGFloat> {
@@ -76,6 +83,10 @@ public struct Physics {
         if p.x < xRange.lowerBound { p.x = xRange.lowerBound; v.dx = 0 }
         if p.x > xRange.upperBound { p.x = xRange.upperBound; v.dx = 0 }
         if p.y > bounds.maxFootY { p.y = bounds.maxFootY; v.dy = min(v.dy, 0) }
+        // 段差の側面にぶつかったら横には進まない。跳んで上り切ったら進めるように速度は残す
+        if let floorY = bounds.floorY(atX: p.x), p.y < floorY - 0.5, foot.y < floorY - 0.5 {
+            p.x = foot.x
+        }
 
         if v.dy <= 0, let floorY = landingY(fromY: foot.y, toY: p.y, x: p.x, bounds: bounds) {
             p.y = floorY
@@ -85,6 +96,11 @@ public struct Physics {
             } else {
                 return FallResult(foot: p, velocity: .zero, landed: true)
             }
+        }
+        // 足場のない所に落ちても、一番低い床より下には行かない
+        if p.y < bounds.lowestFloorY {
+            p.y = bounds.lowestFloorY
+            return FallResult(foot: p, velocity: .zero, landed: true)
         }
         return FallResult(foot: p, velocity: v, landed: false)
     }
@@ -97,6 +113,31 @@ public struct Physics {
         if x <= xRange.lowerBound { return (xRange.lowerBound, .right) }
         if x >= xRange.upperBound { return (xRange.upperBound, .left) }
         return (x, direction)
+    }
+
+    /// 歩いた先の足元の様子
+    public enum Footing: Equatable {
+        case ground
+        /// 足場が途切れているか、下に段差がある（落ちる）
+        case ledge
+        /// 上に跳んで上れる段差がある
+        case step(height: CGFloat)
+        /// 上れない高さの段差（折り返す）
+        case wall
+    }
+
+    public func footing(atX x: CGFloat, footY: CGFloat, bounds: WorldBounds) -> Footing {
+        let epsilon: CGFloat = 0.5
+        guard let floorY = bounds.floorY(atX: x), floorY >= footY - epsilon else { return .ledge }
+        guard floorY > footY + epsilon else { return .ground }
+        let height = floorY - footY
+        return height <= ScreenLayout.maxStepUp ? .step(height: height) : .wall
+    }
+
+    /// 高さ height の段差を跳んで上るときの初速
+    public func stepJumpVelocity(height: CGFloat, direction: Direction) -> CGVector {
+        CGVector(dx: direction.sign * params.stepJumpSpeed,
+                 dy: sqrt(2 * params.gravity * (height + params.stepJumpClearance)))
     }
 
     /// fromY から toY へ下に動く間に横切った足場のうち、一番高いものの y

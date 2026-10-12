@@ -5,7 +5,7 @@
   "version": "0.3.0",
   "author": "ささやま",
   "spriteSize": { "width": 256, "height": 256 },
-  "displayScale": 1.0,
+  "displayScale": 1.25,
   "anchor": { "x": 128, "y": 4 },
   "facing": "right",
   "hitInset": { "top": 54, "left": 20, "bottom": 0, "right": 14 },

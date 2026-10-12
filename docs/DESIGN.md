@@ -42,7 +42,7 @@ MVPでは **キャラクターを1体表示し、複数のキャラクターか�
    PetController             BehaviorEngine              Physics
    （1体分のまとめ役）        （状態遷移・純粋関数）       （重力・床・壁）
           │
-          ├─ PetWindow（NSWindow）
+          ├─ PetSurfaces → PetWindow（NSWindow、ディスプレイごとに1枚）
           ├─ PetView（NSView + CALayer、マウス入力）
           └─ SpriteAnimator（フレームの選択）── SpriteAtlas（画像のキャッシュ）
 ```
@@ -309,6 +309,18 @@ let originY = foot.y - anchor.y * scale
 | 床 | `screen.visibleFrame.minY`（Dockとメニューバーを除いた領域の下端） |
 | 左右の壁 | `visibleFrame.minX` / `visibleFrame.maxX`（キャラの幅の半分だけ内側） |
 | 天井 | `visibleFrame.maxY`（ドラッグ中はこの上限を超えないように制限する） |
+
+### 5.1 複数ディスプレイ
+
+キャラは「今いる画面」を1つ持ちます（足元の位置を含む画面。`ScreenLayout.screenIndex`）。境界は、今いる画面と、そこから歩いて入れる左右の隣の画面までを1つの `WorldBounds` にまとめたものです（`ScreenLayout.bounds`）。足元が隣の画面に入ったら、その画面を基準にして組み直します。
+
+- **歩いて入れる隣の画面**: `frame` の端が接していて（ずれは2pt以内）、床の高さが今の床より `maxStepUp`（240pt）以内で、キャラが立てる高さがあるもの
+- 床は画面ごとに `visibleFrame.minY` の足場（`Platform`）を置きます。隣とつながっている側では、足場を `frame` の端まで伸ばします
+- 歩いた先の足場を `Physics.footing` で判定します。床が低ければ `fall` で降り、高ければ `stepJumpVelocity` の初速で `fall` に移って跳び上がります。Dockのあるメイン画面と外部ディスプレイの間で床がずれていても往復できます
+- 落下中に段差の側面へぶつかったら、横には進めません
+- ドラッグ中は、カーソルのある画面を今いる画面にします。上下に並べた画面へは、ドラッグでだけ移れます
+- キャラの大きさ（`SpriteGeometry.backingScale`）はメインディスプレイの倍率で決め、`backingScaleFactor` の違う画面に移っても変えません
+- ウィンドウはディスプレイごとに1枚ずつ持ち（`PetSurfaces`）、キャラのうちその画面に入っている部分だけを表示します。1枚のウィンドウが画面をまたぐと、「ディスプレイごとに個別の操作スペース」が有効なとき（macOSの既定）に片方の画面にしか表示されず、境目でちらつくためです。ドラッグ中のウィンドウは、閉じるとマウスのイベントが届かなくなるので、中身を消すだけにします
 
 `NSApplication.didChangeScreenParametersNotification` を受け取ったら、境界を計算し直し、範囲外に出ていれば `fall` 状態で床まで戻します（Dockの位置を変えたときや解像度を変えたときなど）。
 

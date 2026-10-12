@@ -14,9 +14,10 @@ final class PetView: NSView {
     weak var delegate: PetViewDelegate?
     /// 当たり判定の矩形（ビュー座標）。この外での mouseDown は何もしない
     var hitRect: CGRect = .zero
+    /// ドラッグ中か。ドラッグ中はこのビューのウィンドウを閉じない（マウスのイベントが届かなくなるため）
+    private(set) var isTracking = false
 
     private let spriteLayer = CALayer()
-    private var isTracking = false
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -25,20 +26,12 @@ final class PetView: NSView {
         // 暗黙のアニメーションを止める
         spriteLayer.actions = ["contents": NSNull(), "transform": NSNull(),
                                "bounds": NSNull(), "position": NSNull()]
+        layer?.masksToBounds = true
         layer?.addSublayer(spriteLayer)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    override func layout() {
-        super.layout()
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        spriteLayer.bounds = bounds
-        spriteLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
-        CATransaction.commit()
     }
 
     /// ドット絵のキャラは拡大しても補間しない
@@ -47,13 +40,25 @@ final class PetView: NSView {
         spriteLayer.minificationFilter = isPixelArt ? .nearest : .linear
     }
 
-    func display(_ image: CGImage, mirrored: Bool, scale: CGFloat) {
+    /// spriteFrame はスプライト全体を置く矩形（ビュー座標）。キャラが画面の境目にいるときはビューからはみ出し、
+    /// はみ出た分は描かない。ウィンドウの移動と同じタイミングで反映するため、layout() を待たずに設定する
+    func display(_ image: CGImage, mirrored: Bool, scale: CGFloat, spriteFrame: CGRect) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        spriteLayer.bounds = CGRect(origin: .zero, size: spriteFrame.size)
+        spriteLayer.position = CGPoint(x: spriteFrame.midX, y: spriteFrame.midY)
         spriteLayer.contents = image
         spriteLayer.contentsScale = scale
         spriteLayer.setAffineTransform(mirrored ? CGAffineTransform(scaleX: -1, y: 1) : .identity)
         CATransaction.commit()
+    }
+
+    func clear() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        spriteLayer.contents = nil
+        CATransaction.commit()
+        hitRect = .zero
     }
 
     // MARK: - マウス

@@ -9,8 +9,9 @@ final class PetController {
     private(set) var state: PetState = .fall(velocity: .zero)
     var contextMenuProvider: (() -> NSMenu?)?
 
-    private let window: PetWindow
-    private let view: PetView
+    private let surfaces = PetSurfaces()
+    /// 今表示しているフレーム。位置だけ変わったときに描き直すために持っておく
+    private var currentImage: CGImage?
     private var geometry: SpriteGeometry
     private var engine: BehaviorEngine
     private let physics = Physics()
@@ -23,32 +24,33 @@ final class PetController {
     private var foot: CGPoint = .zero
     private var facing: Facing = .right
     private var bounds = WorldBounds(platforms: [], minX: 0, maxX: 0, maxFootY: 0)
+    /// 接続中のディスプレイと、キャラが今いる画面の番号
+    private var screens: [ScreenArea] = PetController.currentScreens()
+    private var screenIndex = 0
 
     init(character: LoadedCharacter) {
         self.character = character
-        let screen = Self.screen
-        geometry = SpriteGeometry(manifest: character.manifest, backingScale: Double(screen?.backingScaleFactor ?? 2))
+        geometry = SpriteGeometry(manifest: character.manifest,
+                                  backingScale: Double(Self.currentScreens().first?.backingScale ?? 2))
         engine = Self.makeEngine(for: character)
         facing = character.manifest.facing ?? .right
-        window = PetWindow(contentSize: geometry.windowSize)
-        view = PetView(frame: NSRect(origin: .zero, size: geometry.windowSize))
-        view.setPixelArt(character.manifest.pixelArt ?? false)
-        window.contentView = view
-        view.delegate = self
+        surfaces.setScreens(screens.map(\.frame))
+        surfaces.setPixelArt(character.manifest.pixelArt ?? false)
+        surfaces.delegate = self
         recomputeBounds()
     }
 
-    /// 画面下端の中央付近の空中から fall で登場する
+    /// メインディスプレイの下端の中央付近の空中から fall で登場する
     func spawn() {
-        foot = CGPoint(x: (bounds.minX + bounds.maxX) / 2,
-                       y: min(bounds.lowestFloorY + 300, bounds.maxFootY))
+        setScreen(0)
+        let main = screens.first?.visibleFrame ?? .zero
+        foot = CGPoint(x: main.midX, y: min(main.minY + 300, bounds.maxFootY))
         state = .fall(velocity: .zero)
         render(dt: 0)
-        window.orderFrontRegardless()
     }
 
     func close() {
-        window.orderOut(nil)
+        surfaces.close()
     }
 
     // MARK: - tick
@@ -60,9 +62,20 @@ final class PetController {
         case .walk(let direction, let remaining, let gait):
             let result = physics.walk(footX: foot.x, direction: direction, speed: engine.speed(for: gait),
                                       dt: dt, bounds: bounds, halfWidth: geometry.halfWidth)
-            foot.x = result.x
-            if result.direction != direction {
-                state = .walk(direction: result.direction, remainingDistance: remaining, gait: gait)
+            // 隣の画面との境目では、床の高さに応じて降りる・跳んで上る・折り返す
+            switch physics.footing(atX: result.x, footY: foot.y, bounds: bounds) {
+            case .ground:
+                foot.x = result.x
+                if result.direction != direction {
+                    state = .walk(direction: result.direction, remainingDistance: remaining, gait: gait)
+                }
+            case .ledge:
+                foot.x = result.x
+                state = .fall(velocity: .zero)
+            case .step(let height):
+                state = .fall(velocity: physics.stepJumpVelocity(height: height, direction: result.direction))
+            case .wall:
+                state = .walk(direction: result.direction.flipped, remainingDistance: remaining, gait: gait)
             }
         case .fall(let velocity):
             let result = physics.fall(foot: foot, velocity: velocity, dt: dt,
@@ -76,6 +89,7 @@ final class PetController {
         default:
             break
         }
+        followScreen(at: foot)
 
         // animationFinished は直前に描画したアニメーションのもの。状態が変わっていたら使わない
         let finished = animationFinished && animator.key == state.animationKey
@@ -88,14 +102,13 @@ final class PetController {
 
     /// カーソルが近づいたら半透明にする。一時停止中も PetManager から呼ばれる
     func updateHoverFade(dt: TimeInterval) {
-        let hitRect = view.hitRect.offsetBy(dx: window.frame.minX, dy: window.frame.minY)
+        let origin = geometry.windowOrigin(foot: foot, facing: facing)
+        let hitRect = geometry.hitRect(facing: facing).offsetBy(dx: origin.x, dy: origin.y)
         var isDragging = false
         if case .dragged = state { isDragging = true }
         let alpha = hoverFade.update(cursor: NSEvent.mouseLocation, hitRect: hitRect,
                                      isDragging: isDragging, dt: Physics.clampDeltaTime(dt))
-        if window.alphaValue != alpha {
-            window.alphaValue = alpha
-        }
+        surfaces.setAlpha(alpha)
     }
 
     // MARK: - キャラの差し替え（DESIGN.md 4.3）
@@ -104,9 +117,8 @@ final class PetController {
     func swapCharacter(_ newCharacter: LoadedCharacter) {
         character = newCharacter
         engine = Self.makeEngine(for: newCharacter)
-        geometry = SpriteGeometry(manifest: newCharacter.manifest, backingScale: Double(window.backingScaleFactor))
-        view.setPixelArt(newCharacter.manifest.pixelArt ?? false)
-        window.setContentSize(geometry.windowSize)
+        geometry = SpriteGeometry(manifest: newCharacter.manifest, backingScale: geometry.backingScale)
+        surfaces.setPixelArt(newCharacter.manifest.pixelArt ?? false)
         recomputeBounds()
         animator = SpriteAnimator(key: "")
         state = .fall(velocity: .zero)
@@ -118,22 +130,27 @@ final class PetController {
     func showPausedFrame() {
         animator = SpriteAnimator(key: AnimationKey.idle)
         guard let image = character.atlas.frames(for: AnimationKey.idle).first else { return }
-        view.display(image, mirrored: geometry.isMirrored(facing: facing), scale: window.backingScaleFactor)
+        currentImage = image
+        updateWindowPosition()
     }
 
-    /// Dockの位置や解像度が変わったら境界を計算し直し、範囲外なら fall で床まで戻す
+    /// ディスプレイの抜き差しや、Dockの位置・解像度が変わったら境界を計算し直し、範囲外なら fall で床まで戻す
     func screenParametersChanged() {
-        geometry.backingScale = Self.screen.map { Double($0.backingScaleFactor) } ?? geometry.backingScale
-        window.setContentSize(geometry.windowSize)
-        recomputeBounds()
+        screens = Self.currentScreens()
+        surfaces.setScreens(screens.map(\.frame))
+        // キャラの大きさはメインディスプレイの倍率で決め、どの画面にいても変えない
+        geometry.backingScale = screens.first.map { Double($0.backingScale) } ?? geometry.backingScale
+        // 今いた画面が外されたら、メインディスプレイに移す
+        setScreen(ScreenLayout.screenIndex(containing: foot, in: screens, current: nil) ?? 0)
 
         foot.x = foot.x.clamped(to: bounds.footXRange(halfWidth: geometry.halfWidth))
         foot.y = min(foot.y, bounds.maxFootY)
+        let floorY = bounds.floorY(atX: foot.x) ?? bounds.lowestFloorY
         if case .dragged = state {
             // ドラッグ中はそのまま
-        } else if foot.y < bounds.lowestFloorY {
-            foot.y = bounds.lowestFloorY
-        } else if foot.y > bounds.lowestFloorY + 0.5, state.isGrounded {
+        } else if foot.y < floorY {
+            foot.y = floorY
+        } else if foot.y > floorY + 0.5, state.isGrounded {
             state = .fall(velocity: .zero)
         }
         updateWindowPosition()
@@ -148,17 +165,16 @@ final class PetController {
         guard let spec = character.atlas.specs[key], !frames.isEmpty else { return }
         let frame = animator.update(dt: dt, spec: spec, frameCount: frames.count)
         animationFinished = frame.finished
-        view.display(frames[frame.frameIndex], mirrored: geometry.isMirrored(facing: facing),
-                     scale: window.backingScaleFactor)
-        view.hitRect = geometry.hitRect(facing: facing)
+        currentImage = frames[frame.frameIndex]
         updateWindowPosition()
     }
 
     private func updateWindowPosition() {
+        guard let currentImage else { return }
         let origin = geometry.windowOrigin(foot: foot, facing: facing)
-        if window.frame.origin != origin {
-            window.setFrameOrigin(origin)
-        }
+        surfaces.show(currentImage, mirrored: geometry.isMirrored(facing: facing),
+                      spriteFrame: CGRect(origin: origin, size: geometry.windowSize),
+                      hitRect: geometry.hitRect(facing: facing))
     }
 
     // MARK: - ヘルパー
@@ -168,16 +184,30 @@ final class PetController {
     }
 
     private func recomputeBounds() {
-        guard let frame = Self.screen?.visibleFrame else { return }
-        bounds = WorldBounds(
-            platforms: [Platform(minX: frame.minX, maxX: frame.maxX, y: frame.minY)],
-            minX: frame.minX,
-            maxX: frame.maxX,
-            maxFootY: frame.maxY - geometry.windowSize.height)
+        guard screens.indices.contains(screenIndex) else { return }
+        bounds = ScreenLayout.bounds(current: screenIndex, in: screens, characterHeight: geometry.windowSize.height)
     }
 
-    /// MVPではメインディスプレイ（メニューバーのある画面）だけを使う
-    private static var screen: NSScreen? { NSScreen.screens.first }
+    /// point が別の画面に入っていたら、その画面を基準に境界を組み直す
+    private func followScreen(at point: CGPoint) {
+        if let index = ScreenLayout.screenIndex(containing: point, in: screens, current: screenIndex),
+           index != screenIndex {
+            setScreen(index)
+        }
+    }
+
+    private func setScreen(_ index: Int) {
+        guard screens.indices.contains(index) else { return }
+        screenIndex = index
+        recomputeBounds()
+    }
+
+    /// 先頭がメインディスプレイ（メニューバーのある画面）
+    private static func currentScreens() -> [ScreenArea] {
+        NSScreen.screens.map {
+            ScreenArea(frame: $0.frame, visibleFrame: $0.visibleFrame, backingScale: $0.backingScaleFactor)
+        }
+    }
 
     private static func makeEngine(for character: LoadedCharacter) -> BehaviorEngine {
         BehaviorEngine(params: BehaviorParams.default.applying(character.manifest.behavior),
@@ -198,9 +228,12 @@ extension PetController: PetViewDelegate {
 
     func petViewMouseDragged(to screenPoint: CGPoint) {
         guard case .dragged(let offset) = state else { return }
+        // カーソルのある画面へ運べるようにする
+        followScreen(at: screenPoint)
         foot = CGPoint(x: screenPoint.x - offset.dx, y: screenPoint.y - offset.dy)
         foot.x = foot.x.clamped(to: bounds.footXRange(halfWidth: geometry.halfWidth))
-        foot.y = foot.y.clamped(to: bounds.lowestFloorY...max(bounds.lowestFloorY, bounds.maxFootY))
+        let floorY = bounds.floorY(atX: foot.x) ?? bounds.lowestFloorY
+        foot.y = foot.y.clamped(to: floorY...max(floorY, bounds.maxFootY))
         velocityTracker.add(screenPoint, at: ProcessInfo.processInfo.systemUptime)
         updateWindowPosition()
     }
