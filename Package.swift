@@ -18,7 +18,7 @@ let package = Package(
             name: "DeskPal",
             dependencies: ["DeskPalCore"],
             path: "DeskPal",
-            exclude: ["Info.plist"],
+            exclude: ["Info.plist", "Resources/AppIcon.icns"],
             resources: [.copy("Resources/Characters")]
         ),
         .testTarget(

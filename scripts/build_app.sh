@@ -30,5 +30,6 @@ swiftc -target "$TARGET" -swift-version 5 -O -parse-as-library \
 # 3. バンドル。同梱キャラは DESIGN.md 3.1 のとおり Contents/Resources/Characters に置く
 cp DeskPal/Info.plist "$APP/Contents/Info.plist"
 cp -R DeskPal/Resources/Characters "$APP/Contents/Resources/Characters"
+cp DeskPal/Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
 echo "built $APP"

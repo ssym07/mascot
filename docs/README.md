@@ -57,8 +57,8 @@ open Package.swift        # Xcode で開く
 ```
 
 1. Xcodeでスキーム `DeskPal` を選び、`⌘R` で実行します（ターミナルなら `swift run DeskPal`）
-2. メニューバーに 🐾 が出て、画面の下端にキャラが降ってくれば成功です
-3. 🐾 → 「キャラクター」から、キャラを切り替えられます
+2. メニューバーにくまのアイコンが出て、画面の下端にキャラが降ってくれば成功です
+3. くま → 「キャラクター」から、キャラを切り替えられます
 
 | コマンド | 内容 |
 |----------|------|
@@ -66,15 +66,16 @@ open Package.swift        # Xcode で開く
 | `./scripts/build_app.sh` | `build/DeskPal.app` を組み立てる（Ad-hoc 署名） |
 | `./scripts/generate_sprites.sh neko` | くろねこ（ベクター）のスプライトを作り直す（`penguin` でペンギン） |
 | `python3 scripts/generate_placeholder_sprites.py` | いぬ（ドット絵）のスプライトを作り直す |
+| `./scripts/generate_app_icon.sh` | アプリのアイコン（`DeskPal/Resources/AppIcon.icns`）を作り直す |
 
 ---
 
 ## キャラクターの追加
 
-1. 🐾 → 「キャラクター」→「キャラフォルダを開く…」を選びます
+1. くま → 「キャラクター」→「キャラフォルダを開く…」を選びます
    （`~/Library/Application Support/DeskPal/Characters/` が開きます）
 2. `○○.deskpal` フォルダをそこにコピーします
-3. 🐾 → 「キャラクター」→「再読み込み」を選びます
+3. くま → 「キャラクター」→「再読み込み」を選びます
 
 ### パッケージの最小構成
 
@@ -112,6 +113,7 @@ DeskPal/                          # アプリ本体（AppKit / SwiftUI）
 ├── App/
 │   ├── DeskPalApp.swift          # @main、MenuBarExtra
 │   ├── AppModel.swift            # 選択状態・永続化・右クリックメニュー
+│   ├── BearIcon.swift            # アイコンのくま（メニューバーと .app で共通）
 │   └── CharacterMenu.swift
 ├── Pet/
 │   ├── PetManager.swift          # 更新ループ・画面変化とスリープの通知
@@ -120,6 +122,7 @@ DeskPal/                          # アプリ本体（AppKit / SwiftUI）
 │   ├── PetWindow.swift
 │   └── PetView.swift
 ├── Resources/
+│   ├── AppIcon.icns              # scripts/generate_app_icon.sh で生成
 │   └── Characters/
 │       ├── neko.deskpal/         # くろねこ（scripts/ で生成、以下同じ）
 │       ├── penguin.deskpal/      # ゆうびんペンギン
@@ -140,6 +143,7 @@ DeskPalCore/                      # AppKitに依存しないロジック
 Tests/DeskPalCoreTests/           # テスト用パッケージは一時ディレクトリに組み立てる
 scripts/
 ├── build_app.sh
+├── generate_app_icon.sh          # generate_app_icon/main.swift と BearIcon.swift をビルドして実行する
 ├── generate_sprites.sh           # generate_<名前>_sprites.swift をビルドして実行する
 ├── generate_neko_sprites.swift
 ├── generate_penguin_sprites.swift

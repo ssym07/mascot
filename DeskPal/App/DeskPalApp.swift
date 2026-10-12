@@ -9,7 +9,7 @@ struct DeskPalApp: App {
         MenuBarExtra {
             CharacterMenu(model: appDelegate.model)
         } label: {
-            Text("🐾")
+            Image(nsImage: BearIcon.menuBarImage())
         }
     }
 }
