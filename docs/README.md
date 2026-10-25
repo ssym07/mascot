@@ -64,8 +64,7 @@ open Package.swift        # Xcode で開く
 |----------|------|
 | `swift test` | `DeskPalCore` のテストを実行する |
 | `./scripts/build_app.sh` | `build/DeskPal.app` を組み立てる（Ad-hoc 署名） |
-| `./scripts/generate_sprites.sh neko` | くろねこ（ベクター）のスプライトを作り直す（`penguin` でペンギン） |
-| `python3 scripts/generate_placeholder_sprites.py` | いぬ（ドット絵）のスプライトを作り直す |
+| `./scripts/generate_sprites.sh neko` | くろねこ（ベクター）のスプライトを作り直す（`inu` でいぬ、`penguin` でペンギン） |
 | `./scripts/generate_app_icon.sh` | アプリのアイコン（`DeskPal/Resources/AppIcon.icns`）を作り直す |
 
 ---
@@ -126,7 +125,7 @@ DeskPal/                          # アプリ本体（AppKit / SwiftUI）
 │   └── Characters/
 │       ├── neko.deskpal/         # くろねこ（scripts/ で生成、以下同じ）
 │       ├── penguin.deskpal/      # ゆうびんペンギン
-│       └── inu.deskpal/          # いぬ（ドット絵）
+│       └── inu.deskpal/          # いぬ
 └── Info.plist                    # .app にするとき用（LSUIElement など）
 DeskPalCore/                      # AppKitに依存しないロジック
 ├── Characters/
@@ -145,9 +144,9 @@ scripts/
 ├── build_app.sh
 ├── generate_app_icon.sh          # generate_app_icon/main.swift と BearIcon.swift をビルドして実行する
 ├── generate_sprites.sh           # generate_<名前>_sprites.swift をビルドして実行する
+├── generate_inu_sprites.swift
 ├── generate_neko_sprites.swift
-├── generate_penguin_sprites.swift
-└── generate_placeholder_sprites.py
+└── generate_penguin_sprites.swift
 ```
 
 ---

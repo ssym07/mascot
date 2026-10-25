@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:mascot}",
+            "name": "Debug DeskPal",
+            "target": "DeskPal",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug DeskPal"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:mascot}",
+            "name": "Release DeskPal",
+            "target": "DeskPal",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release DeskPal"
+        }
+    ]
+}
