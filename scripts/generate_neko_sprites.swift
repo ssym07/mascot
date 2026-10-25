@@ -607,11 +607,11 @@ let manifest = """
 {
   "formatVersion": 1,
   "id": "jp.sasayama.neko",
-  "name": "くろねこ（仮）",
+  "name": "ノワールちゃん",
   "version": "0.3.0",
   "author": "ささやま",
   "spriteSize": { "width": \(pixelSize), "height": \(pixelSize) },
-  "displayScale": 1.0,
+  "displayScale": 1.25,
   "anchor": { "x": \(pixelSize / 2), "y": \(Int(groundY * scale)) },
   "facing": "right",
   "hitInset": { "top": 54, "left": 20, "bottom": 0, "right": 14 },

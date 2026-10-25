@@ -719,11 +719,11 @@ let manifest = """
 {
   "formatVersion": 1,
   "id": "jp.sasayama.penguin",
-  "name": "ゆうびんペンギン（仮）",
+  "name": "神楽さん",
   "version": "0.1.0",
   "author": "ささやま",
   "spriteSize": { "width": \(pixelSize), "height": \(pixelSize) },
-  "displayScale": 1.0,
+  "displayScale": 1.25,
   "anchor": { "x": \(pixelSize / 2), "y": \(Int(groundY * scale)) },
   "facing": "right",
   "hitInset": { "top": 48, "left": 51, "bottom": 0, "right": 48 },

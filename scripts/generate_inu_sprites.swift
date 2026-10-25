@@ -20,7 +20,7 @@ let width = Int(unitsWide * unit)  // 1フレームのピクセルサイズ（25
 let height = Int(unitsHigh * unit)
 let pawY: CGFloat = 2.5            // 肉球の中心の高さ（肉球の下が y = 1 の地面に着く）
 let outlineWidth: CGFloat = 0.8    // 輪郭線の太さ（描画座標）
-let displayScale = 1.75            // Retinaで描画座標の1 = 2.5pt
+let displayScale = 1.75            // Retinaで描画座標の1 = 3.5pt
 
 // MARK: - 色
 
@@ -693,7 +693,7 @@ let manifest = """
 {
   "formatVersion": 1,
   "id": "jp.sasayama.inu",
-  "name": "いぬ（仮）",
+  "name": "こむぎちゃん",
   "version": "0.3.0",
   "author": "ささやま",
   "spriteSize": { "width": \(width), "height": \(height) },
