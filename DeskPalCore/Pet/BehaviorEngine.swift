@@ -71,6 +71,11 @@ public struct BehaviorEngine {
         case .land:
             return animationFinished ? makeIdle(rng: &rng) : state
 
+        case .teleport(.disappearing):
+            return animationFinished ? .teleport(.appearing) : state
+        case .teleport(.appearing):
+            return animationFinished ? makeIdle(rng: &rng) : state
+
         case .dragged, .fall:
             return state
         }
@@ -84,6 +89,7 @@ public struct BehaviorEngine {
     /// 歩行は、走れるキャラなら確率 runProbability で走りになる
     func nextAfterIdle<R: RandomSource>(rng: inout R) -> PetState {
         if rng.chance(params.poseProbability), let pose = pickPose(rng: &rng) {
+            if pose.name == "teleport" { return .teleport(.disappearing) }
             let remaining = pose.loop ? rng.next(in: pose.duration ?? params.defaultPoseDuration) : nil
             return .pose(name: pose.name, remaining: remaining)
         }

@@ -1,0 +1,98 @@
+{
+  "anchor" : {
+    "x" : 192,
+    "y" : 12
+  },
+  "animations" : {
+    "drag" : {
+      "fps" : 24,
+      "loop" : true,
+      "path" : "sprites/drag"
+    },
+    "fall" : {
+      "fps" : 24,
+      "loop" : true,
+      "path" : "sprites/fall"
+    },
+    "idle" : {
+      "fps" : 24,
+      "loop" : true,
+      "path" : "sprites/idle"
+    },
+    "land" : {
+      "fps" : 24,
+      "loop" : false,
+      "path" : "sprites/land"
+    },
+    "run" : {
+      "fps" : 24,
+      "loop" : true,
+      "path" : "sprites/run"
+    },
+    "teleportIn" : {
+      "fps" : 24,
+      "loop" : false,
+      "path" : "sprites/teleportIn"
+    },
+    "walk" : {
+      "fps" : 24,
+      "loop" : true,
+      "path" : "sprites/walk"
+    }
+  },
+  "author" : "ささやま",
+  "behavior" : {
+    "idleDuration" : [
+      2,
+      5
+    ],
+    "poseProbability" : 0.40000000000000002,
+    "runDistance" : [
+      300,
+      700
+    ],
+    "runProbability" : 0.25,
+    "runSpeed" : 180,
+    "walkSpeed" : 45
+  },
+  "displayScale" : 1.3999999999999999,
+  "facing" : "right",
+  "formatVersion" : 1,
+  "hitInset" : {
+    "bottom" : 0,
+    "left" : 54,
+    "right" : 54,
+    "top" : 53
+  },
+  "id" : "jp.sasayama.kitsune",
+  "name" : "きつね",
+  "pixelArt" : false,
+  "poses" : [
+    {
+      "fps" : 24,
+      "loop" : false,
+      "name" : "sit",
+      "path" : "sprites/pose/sit",
+      "weight" : 7
+    },
+    {
+      "fps" : 24,
+      "loop" : false,
+      "name" : "yawn",
+      "path" : "sprites/pose/yawn",
+      "weight" : 14
+    },
+    {
+      "fps" : 24,
+      "loop" : false,
+      "name" : "teleport",
+      "path" : "sprites/pose/teleport",
+      "weight" : 3
+    }
+  ],
+  "spriteSize" : {
+    "height" : 288,
+    "width" : 384
+  },
+  "version" : "0.4.0"
+}

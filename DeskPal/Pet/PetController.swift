@@ -20,6 +20,7 @@ final class PetController {
     private var animationFinished = false
     private var velocityTracker = VelocityTracker()
     private var hoverFade = HoverFade()
+    private var teleportDestination: CGPoint?
 
     private var foot: CGPoint = .zero
     private var facing: Facing = .right
@@ -93,7 +94,19 @@ final class PetController {
 
         // animationFinished は直前に描画したアニメーションのもの。状態が変わっていたら使わない
         let finished = animationFinished && animator.key == state.animationKey
+        let previous = state
         state = engine.step(state, dt: dt, animationFinished: finished, rng: &rng)
+        if state == .teleport(.disappearing), previous != state {
+            teleportDestination = screens.indices.contains(screenIndex)
+                ? TeleportDestination.pick(from: foot, visibleFrame: screens[screenIndex].visibleFrame,
+                                           geometry: geometry, facing: facing, rng: &rng) : nil
+            if teleportDestination == nil { state = engine.makeIdle(rng: &rng) }
+        }
+        if previous == .teleport(.disappearing), state == .teleport(.appearing) {
+            // 消失の末尾と出現の先頭は透明。移動中の狐を描画しない。
+            if let destination = teleportDestination { foot = destination }
+            teleportDestination = nil
+        }
         if case .walk(let direction, _, _) = state { facing = direction }
 
         render(dt: dt)
@@ -115,6 +128,7 @@ final class PetController {
 
     /// 足元の位置を基準にして入れ替えるので、サイズが違うキャラでも埋まったり浮いたりしない
     func swapCharacter(_ newCharacter: LoadedCharacter) {
+        teleportDestination = nil
         character = newCharacter
         engine = Self.makeEngine(for: newCharacter)
         geometry = SpriteGeometry(manifest: newCharacter.manifest, backingScale: geometry.backingScale)
@@ -128,6 +142,7 @@ final class PetController {
     // MARK: - 一時停止・画面の変化
 
     func showPausedFrame() {
+        cancelTeleport()
         animator = SpriteAnimator(key: AnimationKey.idle)
         guard let image = character.atlas.frames(for: AnimationKey.idle).first else { return }
         currentImage = image
@@ -136,6 +151,7 @@ final class PetController {
 
     /// ディスプレイの抜き差しや、Dockの位置・解像度が変わったら境界を計算し直し、範囲外なら fall で床まで戻す
     func screenParametersChanged() {
+        cancelTeleport()
         screens = Self.currentScreens()
         surfaces.setScreens(screens.map(\.frame))
         // キャラの大きさはメインディスプレイの倍率で決め、どの画面にいても変えない
@@ -179,6 +195,15 @@ final class PetController {
 
     // MARK: - ヘルパー
 
+    private func cancelTeleport() {
+        teleportDestination = nil
+        if case .teleport = state {
+            state = engine.makeIdle(rng: &rng)
+            animator = SpriteAnimator(key: "")
+            render(dt: 0)
+        }
+    }
+
     private func hasAnimation(_ key: String) -> Bool {
         !character.atlas.frames(for: key).isEmpty
     }
@@ -211,7 +236,11 @@ final class PetController {
 
     private static func makeEngine(for character: LoadedCharacter) -> BehaviorEngine {
         BehaviorEngine(params: BehaviorParams.default.applying(character.manifest.behavior),
-                       poses: character.manifest.poses ?? [],
+                       poses: (character.manifest.poses ?? []).filter {
+                           $0.name != "teleport" || (!$0.loop &&
+                               character.atlas.specs[AnimationKey.teleportIn]?.loop == false &&
+                               !character.atlas.frames(for: AnimationKey.teleportIn).isEmpty)
+                       },
                        canRun: !character.atlas.frames(for: AnimationKey.run).isEmpty)
     }
 }
@@ -220,6 +249,7 @@ final class PetController {
 
 extension PetController: PetViewDelegate {
     func petViewMouseDown(at screenPoint: CGPoint) {
+        teleportDestination = nil
         state = .dragged(grabOffset: CGVector(dx: screenPoint.x - foot.x, dy: screenPoint.y - foot.y))
         velocityTracker.reset()
         velocityTracker.add(screenPoint, at: ProcessInfo.processInfo.systemUptime)

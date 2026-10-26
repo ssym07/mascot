@@ -81,5 +81,6 @@ public enum AnimationKey {
     public static let fall = "fall"
     public static let land = "land"
     public static let run = "run"
+    public static let teleportIn = "teleportIn"
     public static func pose(_ name: String) -> String { "pose.\(name)" }
 }

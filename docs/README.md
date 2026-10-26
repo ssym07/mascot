@@ -65,11 +65,18 @@ open Package.swift        # Xcode で開く
 | `swift test` | `DeskPalCore` のテストを実行する |
 | `./scripts/build_app.sh` | `build/DeskPal.app` を組み立てる（Ad-hoc 署名） |
 | `./scripts/generate_sprites.sh neko` | くろねこ（ベクター）のスプライトを作り直す（`inu` でいぬ、`penguin` でペンギン） |
+| `./scripts/generate_sprites.sh kitsune build/kitsune-preview.png` | きつねのイラスト原画からスプライトを作り直し、一覧画像を保存する |
 | `./scripts/generate_app_icon.sh` | アプリのアイコン（`DeskPal/Resources/AppIcon.icns`）を作り直す |
 
 ---
 
 ## キャラクターの追加
+
+同梱の「きつね」は、参考イラストに合わせた透過PNGを使います。待機・歩行・走行・掴まれ・落下・着地・おすわりに対応しています。
+周囲に3つの赤い狐火がゆらめき、ときどき2秒のあくびエモートを取ります。
+白い煙に隠れ、同じ画面の別の床上に現れる瞬間移動もランダムに行います（約3秒）。ドラッグや一時停止で中断できます。
+歩行・走行は4コマ、掴まれ・落下・おすわりは静止ポーズです。原画・生成プロンプト・調整方法は [assets/kitsune/README.md](../assets/kitsune/README.md) を参照してください。
+再ビルドして起動後、メニューバーの「キャラクター」から「きつね」を選択できます。
 
 1. くま → 「キャラクター」→「キャラフォルダを開く…」を選びます
    （`~/Library/Application Support/DeskPal/Characters/` が開きます）
