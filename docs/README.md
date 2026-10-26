@@ -73,6 +73,10 @@ open Package.swift        # Xcode で開く
 
 ## キャラクターの追加
 
+白猫「ルナ」は歩行・走行・座り・丸まって寝る・前足の毛繕い・伸び・あくびに対応しています。
+`./scripts/generate_sprites.sh luna build/luna-preview.png` で再生成できます。
+素材と生成プロンプトは [assets/luna/README.md](../assets/luna/README.md) を参照してください。
+
 「こむぎちゃん」はクリーム色のチワワです。歩く・走る・座る・尻尾を振って喜ぶ・舌を出しておねだり・寝る動きに対応します。
 原画と生成方法は [assets/komugi/README.md](../assets/komugi/README.md) を参照してください。
 

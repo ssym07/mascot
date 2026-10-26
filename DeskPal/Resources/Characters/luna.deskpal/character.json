@@ -1,0 +1,107 @@
+{
+  "anchor" : {
+    "x" : 160,
+    "y" : 12
+  },
+  "animations" : {
+    "drag" : {
+      "fps" : 6,
+      "loop" : true,
+      "path" : "sprites/drag"
+    },
+    "fall" : {
+      "fps" : 6,
+      "loop" : true,
+      "path" : "sprites/fall"
+    },
+    "idle" : {
+      "fps" : 6,
+      "loop" : true,
+      "path" : "sprites/idle"
+    },
+    "land" : {
+      "fps" : 12,
+      "loop" : false,
+      "path" : "sprites/land"
+    },
+    "run" : {
+      "fps" : 12,
+      "loop" : true,
+      "path" : "sprites/run"
+    },
+    "walk" : {
+      "fps" : 8,
+      "loop" : true,
+      "path" : "sprites/walk"
+    }
+  },
+  "author" : "ささやま",
+  "behavior" : {
+    "idleDuration" : [
+      2,
+      4
+    ],
+    "poseProbability" : 0.40000000000000002,
+    "runDistance" : [
+      300,
+      700
+    ],
+    "runProbability" : 0.29999999999999999,
+    "runSpeed" : 190,
+    "walkSpeed" : 45
+  },
+  "displayScale" : 1.3999999999999999,
+  "facing" : "right",
+  "formatVersion" : 1,
+  "hitInset" : {
+    "bottom" : 0,
+    "left" : 38,
+    "right" : 41,
+    "top" : 73
+  },
+  "id" : "jp.sasayama.luna",
+  "name" : "ルナ",
+  "pixelArt" : false,
+  "poses" : [
+    {
+      "fps" : 4,
+      "loop" : false,
+      "name" : "sit",
+      "path" : "sprites/pose/sit",
+      "weight" : 3
+    },
+    {
+      "fps" : 4,
+      "loop" : false,
+      "name" : "sleep",
+      "path" : "sprites/pose/sleep",
+      "weight" : 2
+    },
+    {
+      "fps" : 6,
+      "loop" : false,
+      "name" : "groom",
+      "path" : "sprites/pose/groom",
+      "weight" : 3
+    },
+    {
+      "fps" : 6,
+      "loop" : false,
+      "name" : "stretch",
+      "path" : "sprites/pose/stretch",
+      "weight" : 2
+    },
+    {
+      "fps" : 4,
+      "loop" : false,
+      "name" : "yawn",
+      "path" : "sprites/pose/yawn",
+      "weight" : 2
+    }
+  ],
+  "spriteSize" : {
+    "height" : 288,
+    "width" : 320
+  },
+  "version" : "0.1.0"
+}
