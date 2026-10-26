@@ -1,27 +1,100 @@
 {
-  "formatVersion": 1,
-  "id": "jp.sasayama.inu",
-  "name": "こむぎちゃん",
-  "version": "0.3.0",
-  "author": "ささやま",
-  "spriteSize": { "width": 256, "height": 192 },
-  "displayScale": 1.75,
-  "anchor": { "x": 128, "y": 4 },
-  "facing": "right",
-  "hitInset": { "top": 30, "left": 22, "bottom": 0, "right": 27 },
-  "animations": {
-    "idle": { "path": "sprites/idle", "fps": 6, "loop": true },
-    "walk": { "path": "sprites/walk", "fps": 10, "loop": true },
-    "run": { "path": "sprites/run", "fps": 14, "loop": true },
-    "drag": { "path": "sprites/drag", "fps": 6, "loop": true },
-    "fall": { "path": "sprites/fall", "fps": 10, "loop": true },
-    "land": { "path": "sprites/land", "fps": 12, "loop": false }
+  "anchor" : {
+    "x" : 160,
+    "y" : 12
   },
-  "poses": [
-    { "name": "sit", "path": "sprites/pose/sit", "fps": 6, "loop": false, "weight": 3 },
-    { "name": "blep", "path": "sprites/pose/blep", "fps": 6, "loop": false, "weight": 1 },
-    { "name": "happy", "path": "sprites/pose/happy", "fps": 12, "loop": false, "weight": 2 }
+  "animations" : {
+    "drag" : {
+      "fps" : 6,
+      "loop" : true,
+      "path" : "sprites/drag"
+    },
+    "fall" : {
+      "fps" : 6,
+      "loop" : true,
+      "path" : "sprites/fall"
+    },
+    "idle" : {
+      "fps" : 6,
+      "loop" : true,
+      "path" : "sprites/idle"
+    },
+    "land" : {
+      "fps" : 12,
+      "loop" : false,
+      "path" : "sprites/land"
+    },
+    "run" : {
+      "fps" : 12,
+      "loop" : true,
+      "path" : "sprites/run"
+    },
+    "walk" : {
+      "fps" : 8,
+      "loop" : true,
+      "path" : "sprites/walk"
+    }
+  },
+  "author" : "ささやま",
+  "behavior" : {
+    "idleDuration" : [
+      2,
+      4
+    ],
+    "poseProbability" : 0.40000000000000002,
+    "runDistance" : [
+      300,
+      700
+    ],
+    "runProbability" : 0.59999999999999998,
+    "runSpeed" : 190,
+    "walkSpeed" : 50
+  },
+  "displayScale" : 1.3999999999999999,
+  "facing" : "right",
+  "formatVersion" : 1,
+  "hitInset" : {
+    "bottom" : 0,
+    "left" : 21,
+    "right" : 41,
+    "top" : 31
+  },
+  "id" : "jp.sasayama.inu",
+  "name" : "こむぎちゃん",
+  "pixelArt" : false,
+  "poses" : [
+    {
+      "fps" : 6,
+      "loop" : false,
+      "name" : "sit",
+      "path" : "sprites/pose/sit",
+      "weight" : 3
+    },
+    {
+      "fps" : 10,
+      "loop" : false,
+      "name" : "happy",
+      "path" : "sprites/pose/happy",
+      "weight" : 3
+    },
+    {
+      "fps" : 6,
+      "loop" : false,
+      "name" : "blep",
+      "path" : "sprites/pose/blep",
+      "weight" : 2
+    },
+    {
+      "fps" : 4,
+      "loop" : false,
+      "name" : "sleep",
+      "path" : "sprites/pose/sleep",
+      "weight" : 2
+    }
   ],
-  "behavior": { "walkSpeed": 50, "idleDuration": [2, 4], "poseProbability": 0.4,
-                "runSpeed": 190, "runDistance": [300, 700], "runProbability": 0.6 }
+  "spriteSize" : {
+    "height" : 288,
+    "width" : 320
+  },
+  "version" : "0.4.0"
 }

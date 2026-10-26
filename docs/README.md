@@ -64,13 +64,17 @@ open Package.swift        # Xcode で開く
 |----------|------|
 | `swift test` | `DeskPalCore` のテストを実行する |
 | `./scripts/build_app.sh` | `build/DeskPal.app` を組み立てる（Ad-hoc 署名） |
-| `./scripts/generate_sprites.sh neko` | くろねこ（ベクター）のスプライトを作り直す（`inu` でいぬ、`penguin` でペンギン） |
+| `./scripts/generate_sprites.sh neko` | くろねこ（ベクター）のスプライトを作り直す（`penguin` でペンギン） |
+| `./scripts/generate_sprites.sh inu build/komugi-preview.png` | こむぎちゃん（チワワ）の透過イラストからスプライトを作り直す |
 | `./scripts/generate_sprites.sh kitsune build/kitsune-preview.png` | きつねのイラスト原画からスプライトを作り直し、一覧画像を保存する |
 | `./scripts/generate_app_icon.sh` | アプリのアイコン（`DeskPal/Resources/AppIcon.icns`）を作り直す |
 
 ---
 
 ## キャラクターの追加
+
+「こむぎちゃん」はクリーム色のチワワです。歩く・走る・座る・尻尾を振って喜ぶ・舌を出しておねだり・寝る動きに対応します。
+原画と生成方法は [assets/komugi/README.md](../assets/komugi/README.md) を参照してください。
 
 同梱の「きつね」は、参考イラストに合わせた透過PNGを使います。待機・歩行・走行・掴まれ・落下・着地・おすわりに対応しています。
 周囲に3つの赤い狐火がゆらめき、ときどき2秒のあくびエモートを取ります。
