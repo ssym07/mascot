@@ -21,6 +21,15 @@ final class PetController {
     private var velocityTracker = VelocityTracker()
     private var hoverFade = HoverFade()
     private var teleportDestination: CGPoint?
+    private let bubble = SpeechBubble()
+    private var speech: SpeechEngine
+    /// メニューの「おしゃべり」。オフなら吹き出しを出さない
+    var isSpeechEnabled = true {
+        didSet { if !isSpeechEnabled { bubble.hide() } }
+    }
+    /// ドラッグの開始位置と、動かしたか（動かさずに放したらクリックとみなす）
+    private var dragStart: CGPoint?
+    private var didDragMove = false
 
     private var foot: CGPoint = .zero
     private var facing: Facing = .right
@@ -34,6 +43,7 @@ final class PetController {
         geometry = SpriteGeometry(manifest: character.manifest,
                                   backingScale: Double(Self.currentScreens().first?.backingScale ?? 2))
         engine = Self.makeEngine(for: character)
+        speech = SpeechEngine(lines: character.speech)
         facing = character.manifest.facing ?? .right
         surfaces.setScreens(screens.map(\.frame))
         surfaces.setPixelArt(character.manifest.pixelArt ?? false)
@@ -48,16 +58,19 @@ final class PetController {
         foot = CGPoint(x: main.midX, y: min(main.minY + 300, bounds.maxFootY))
         state = .fall(velocity: .zero)
         render(dt: 0)
+        say(.hello)
     }
 
     func close() {
         surfaces.close()
+        bubble.hide()
     }
 
     // MARK: - tick
 
     func tick(dt rawDT: TimeInterval) {
         let dt = Physics.clampDeltaTime(rawDT)
+        speech.advance(dt: dt)
 
         switch state {
         case .walk(let direction, let remaining, let gait):
@@ -108,6 +121,7 @@ final class PetController {
             teleportDestination = nil
         }
         if case .walk(let direction, _, _) = state { facing = direction }
+        if state != previous { speakOnTransition(from: previous) }
 
         render(dt: dt)
         updateHoverFade(dt: dt)
@@ -122,6 +136,41 @@ final class PetController {
         let alpha = hoverFade.update(cursor: NSEvent.mouseLocation, hitRect: hitRect,
                                      isDragging: isDragging, dt: Physics.clampDeltaTime(dt))
         surfaces.setAlpha(alpha)
+        bubble.update(dt: Physics.clampDeltaTime(dt), hoverAlpha: alpha)
+    }
+
+    // MARK: - 吹き出し
+
+    /// 待機に入ったら独り言、ポーズを取り始めたらポーズの台詞
+    private func speakOnTransition(from previous: PetState) {
+        switch state {
+        case .idle:
+            if case .idle = previous { return }
+            say(.idle)
+        case .pose(let name, _):
+            say(.pose(name))
+        case .teleport(.disappearing):
+            say(.pose("teleport"))
+        default:
+            break
+        }
+    }
+
+    private func say(_ event: SpeechEvent) {
+        guard isSpeechEnabled else { return }
+        let hour = Calendar.current.component(.hour, from: Date())
+        guard let text = speech.line(for: event, hour: hour, rng: &rng) else { return }
+        updateBubblePosition()
+        bubble.say(text, duration: SpeechEngine.displayDuration(for: text))
+    }
+
+    /// しっぽの先を当たり判定の上端の中央（頭の上）に合わせる
+    private func updateBubblePosition() {
+        let origin = geometry.windowOrigin(foot: foot, facing: facing)
+        let hit = geometry.hitRect(facing: facing).offsetBy(dx: origin.x, dy: origin.y)
+        let anchor = CGPoint(x: hit.midX, y: hit.maxY - 4)
+        let clampRect = screens.indices.contains(screenIndex) ? screens[screenIndex].visibleFrame : .zero
+        bubble.move(anchor: anchor, within: clampRect)
     }
 
     // MARK: - キャラの差し替え（DESIGN.md 4.3）
@@ -131,18 +180,22 @@ final class PetController {
         teleportDestination = nil
         character = newCharacter
         engine = Self.makeEngine(for: newCharacter)
+        speech = SpeechEngine(lines: newCharacter.speech)
+        bubble.hide()
         geometry = SpriteGeometry(manifest: newCharacter.manifest, backingScale: geometry.backingScale)
         surfaces.setPixelArt(newCharacter.manifest.pixelArt ?? false)
         recomputeBounds()
         animator = SpriteAnimator(key: "")
         state = .fall(velocity: .zero)
         render(dt: 0)
+        say(.hello)
     }
 
     // MARK: - 一時停止・画面の変化
 
     func showPausedFrame() {
         cancelTeleport()
+        bubble.hide()
         animator = SpriteAnimator(key: AnimationKey.idle)
         guard let image = character.atlas.frames(for: AnimationKey.idle).first else { return }
         currentImage = image
@@ -191,6 +244,7 @@ final class PetController {
         surfaces.show(currentImage, mirrored: geometry.isMirrored(facing: facing),
                       spriteFrame: CGRect(origin: origin, size: geometry.windowSize),
                       hitRect: geometry.hitRect(facing: facing))
+        if bubble.isVisible { updateBubblePosition() }
     }
 
     // MARK: - ヘルパー
@@ -253,11 +307,17 @@ extension PetController: PetViewDelegate {
         state = .dragged(grabOffset: CGVector(dx: screenPoint.x - foot.x, dy: screenPoint.y - foot.y))
         velocityTracker.reset()
         velocityTracker.add(screenPoint, at: ProcessInfo.processInfo.systemUptime)
+        dragStart = screenPoint
+        didDragMove = false
         render(dt: 0)
     }
 
     func petViewMouseDragged(to screenPoint: CGPoint) {
         guard case .dragged(let offset) = state else { return }
+        if !didDragMove, let start = dragStart, hypot(screenPoint.x - start.x, screenPoint.y - start.y) > 6 {
+            didDragMove = true
+            say(.grab)
+        }
         // カーソルのある画面へ運べるようにする
         followScreen(at: screenPoint)
         foot = CGPoint(x: screenPoint.x - offset.dx, y: screenPoint.y - offset.dy)
@@ -275,6 +335,12 @@ extension PetController: PetViewDelegate {
         let scale = physics.params.throwVelocityScale
         state = .fall(velocity: CGVector(dx: v.dx * scale, dy: v.dy * scale))
         if abs(v.dx) > 1 { facing = v.dx > 0 ? .right : .left }
+        if !didDragMove {
+            say(.poke)
+        } else if hypot(v.dx, v.dy) > 900 {
+            say(.toss)
+        }
+        dragStart = nil
     }
 
     func petViewContextMenu() -> NSMenu? {

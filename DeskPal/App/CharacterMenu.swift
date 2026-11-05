@@ -22,6 +22,7 @@ struct CharacterMenu: View {
             Button("再読み込み") { model.reload() }
         }
         Divider()
+        Toggle("おしゃべり", isOn: Binding(get: { model.isSpeechEnabled }, set: { _ in model.toggleSpeech() }))
         Button(model.isPaused ? "再開" : "一時停止") { model.togglePause() }
         Divider()
         Button("終了") { NSApp.terminate(nil) }

@@ -14,6 +14,7 @@ final class PetManager: NSObject {
     private var lastTick: TimeInterval?
     private var isPaused = false
     private var isSleeping = false
+    private var isSpeechEnabled = true
 
     override init() {
         super.init()
@@ -31,6 +32,7 @@ final class PetManager: NSObject {
             controller.swapCharacter(character)
         } else {
             let controller = PetController(character: character)
+            controller.isSpeechEnabled = isSpeechEnabled
             controller.contextMenuProvider = { [weak self] in self?.contextMenuProvider?() }
             controllers.append(controller)
             controller.spawn()
@@ -50,6 +52,11 @@ final class PetManager: NSObject {
         isPaused = paused
         if paused { controllers.forEach { $0.showPausedFrame() } }
         updateTimer()
+    }
+
+    func setSpeechEnabled(_ enabled: Bool) {
+        isSpeechEnabled = enabled
+        controllers.forEach { $0.isSpeechEnabled = enabled }
     }
 
     // MARK: - 更新ループ

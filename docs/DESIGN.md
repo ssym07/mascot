@@ -510,6 +510,30 @@ final class PetWindow: NSWindow {
 
 ---
 
+### 吹き出し（speech.json）
+
+台詞はキャラパッケージの `speech.json`（任意）に置きます。`character.json` はスプライト生成スクリプトが書き直すため、別ファイルにしています。読めないときはログに出し、台詞なしでキャラは表示します。
+
+```json
+{ "chatterProbability": 0.3, "cooldown": 20,
+  "lines": { "hello": ["やっほー！"], "idle": ["ひまだなぁ"], "pose.sit": ["よいしょ"],
+             "grab": ["わわっ"], "poke": ["なあに？"], "toss": ["きゃー！"],
+             "morning": ["おはよう"], "noon": ["…"], "evening": ["…"], "night": ["…"] } }
+```
+
+| キー | 出すとき | 確率・制限 |
+|------|----------|-----------|
+| `hello` | 登場・キャラ切り替え | 必ず |
+| `idle` | 待機に入ったとき | `chatterProbability`。クールダウン中は出さない。時間帯の台詞（`morning` 5–10時 / `noon` 11–14時 / `evening` 17–20時 / `night` 22–5時）が40%で混ざる |
+| `pose.<名前>` | ポーズを取り始めたとき（`pose.teleport` も可） | 50%。クールダウン中は出さない |
+| `grab` | 掴んで6pt以上動かしたとき | 70% |
+| `poke` | 動かさずにクリックして放したとき | 必ず |
+| `toss` | 900pt/s 以上で投げたとき | 必ず |
+
+選ぶ処理は `SpeechEngine`（DeskPalCore、同じ台詞は続けない）、表示は `SpeechBubble`（クリックを素通りさせる1枚のウィンドウ。今いる画面の `visibleFrame` に収まるよう寄せ、しっぽは頭の上を指したままにする）です。
+
+---
+
 ## 13. 拡張性（いまは実装せず、構造だけ用意しておくもの）
 
 - **複数体の同時表示**：`PetManager` は最初から `[PetController]` として持っておきます。複数体に対応するには、選択のUIをチェックボックス式にし、`selectedCharacterIDs: [String]` に変えるだけで済む想定です。

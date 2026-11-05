@@ -12,11 +12,13 @@ final class AppModel: ObservableObject {
     private enum Keys {
         static let selectedCharacterID = "selectedCharacterID"
         static let isPaused = "isPaused"
+        static let isSpeechEnabled = "isSpeechEnabled"
     }
 
     @Published private(set) var characters: [CharacterSummary] = []
     @Published private(set) var selectedCharacterID: String?
     @Published private(set) var isPaused: Bool
+    @Published private(set) var isSpeechEnabled: Bool
 
     private let defaults = UserDefaults.standard
     private let repository: CharacterRepository
@@ -27,12 +29,14 @@ final class AppModel: ObservableObject {
         repository = CharacterRepository(bundledDirectory: Self.bundledCharactersURL(),
                                          userDirectory: CharacterRepository.defaultUserDirectory())
         isPaused = UserDefaults.standard.bool(forKey: Keys.isPaused)
+        isSpeechEnabled = UserDefaults.standard.object(forKey: Keys.isSpeechEnabled) as? Bool ?? true
         selectedCharacterID = defaults.string(forKey: Keys.selectedCharacterID)
         petManager.contextMenuProvider = { [weak self] in self?.makeContextMenu() }
     }
 
     func start() {
         petManager.setPaused(isPaused)
+        petManager.setSpeechEnabled(isSpeechEnabled)
         reload()
     }
 
@@ -70,6 +74,12 @@ final class AppModel: ObservableObject {
         petManager.setPaused(isPaused)
     }
 
+    func toggleSpeech() {
+        isSpeechEnabled.toggle()
+        defaults.set(isSpeechEnabled, forKey: Keys.isSpeechEnabled)
+        petManager.setSpeechEnabled(isSpeechEnabled)
+    }
+
     func openUserCharacterFolder() {
         let url = repository.userDirectory
         do {
@@ -93,6 +103,9 @@ final class AppModel: ObservableObject {
             guard let self, !Task.isCancelled else { return }
             switch result {
             case .success(let character):
+                if let speechError = character.speechError {
+                    Log.characters.error("\(summary.name, privacy: .public): \(speechError, privacy: .public)")
+                }
                 self.petManager.show(character)
             case .failure(let error):
                 Log.characters.error("\(summary.name, privacy: .public) を読み込めませんでした: \(String(describing: error), privacy: .public)")
@@ -120,6 +133,9 @@ final class AppModel: ObservableObject {
         characterItem.submenu = characterMenu
         menu.addItem(characterItem)
         menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(title: "おしゃべり", state: isSpeechEnabled ? .on : .off) { [weak self] in
+            self?.toggleSpeech()
+        })
         menu.addItem(ClosureMenuItem(title: isPaused ? "再開" : "一時停止") { [weak self] in self?.togglePause() })
         menu.addItem(ClosureMenuItem(title: "終了") { NSApp.terminate(nil) })
         return menu

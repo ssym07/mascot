@@ -28,6 +28,10 @@ public struct CharacterSummary: Identifiable, Hashable, @unchecked Sendable {
 public struct LoadedCharacter: Sendable {
     public let manifest: CharacterManifest
     public let atlas: SpriteAtlas
+    /// speech.json の台詞（なければ空）
+    public var speech = SpeechLines()
+    /// speech.json を読めなかったときの理由
+    public var speechError: String?
 }
 
 public enum CharacterLoadError: Error, CustomStringConvertible {
@@ -143,7 +147,9 @@ public final class CharacterRepository: Sendable {
             frames[key] = images
             specs[key] = spec
         }
-        return LoadedCharacter(manifest: manifest, atlas: SpriteAtlas(frames: frames, specs: specs))
+        let speech = SpeechLines.load(packageURL: summary.packageURL)
+        return LoadedCharacter(manifest: manifest, atlas: SpriteAtlas(frames: frames, specs: specs),
+                               speech: speech.lines, speechError: speech.error)
     }
 
     // MARK: - 検証
